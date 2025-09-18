@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cloth Shop Inventory</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+        }
+        input, button {
+            margin: 5px;
+            padding: 8px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧵 Cloth Shop Inventory System</h1>
+
+    <h3>Add / Update Item</h3>
+    <input type="text" id="itemCode" placeholder="Item Code">
+    <input type="text" id="itemName" placeholder="Item Name">
+    <input type="number" id="itemQty" placeholder="Quantity">
+    <input type="number" id="itemPrice" placeholder="Price (₹)">
+    <button onclick="addOrUpdateItem()">Add/Update</button>
+
+    <h3>Search</h3>
+    <input type="text" id="searchInput" placeholder="Search by name..." onkeyup="searchItem()">
+
+    <h3>Inventory</h3>
+    <table id="inventoryTable">
+        <thead>
+        <tr>
+            <th>Item Code</th>
+            <th>Name</th>
+            <th>Quantity</th>
+            <th>Price (₹)</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Inventory items will go here -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    let inventory = JSON.parse(localStorage.getItem("inventory")) || {};
+
+    function saveInventory() {
+        localStorage.setItem("inventory", JSON.stringify(inventory));
+    }
+
+    function renderTable(data = inventory) {
+        const table = document.querySelector("#inventoryTable tbody");
+        table.innerHTML = "";
+        for (const code in data) {
+            const item = data[code];
+            const row = `
+                <tr>
+                    <td>${code}</td>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>₹${item.price}</td>
+                    <td>
+                        <button onclick="editItem('${code}')">Edit</button>
+                        <button onclick="deleteItem('${code}')">Delete</button>
+                    </td>
+                </tr>`;
+            table.innerHTML += row;
+        }
+    }
+
+    function addOrUpdateItem() {
+        const code = document.getElementById("itemCode").value.trim();
+        const name = document.getElementById("itemName").value.trim();
+        const quantity = parseInt(document.getElementById("itemQty").value);
+        const price = parseFloat(document.getElementById("itemPrice").value);
+
+        if (!code || !name || isNaN(quantity) || isNaN(price)) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        inventory[code] = { name, quantity, price };
+        saveInventory();
+        renderTable();
+        clearForm();
+    }
+
+    function deleteItem(code) {
+        if (confirm(`Delete item ${code}?`)) {
+            delete inventory[code];
+            saveInventory();
+            renderTable();
+        }
+    }
+
+    function editItem(code) {
+        const item = inventory[code];
+        document.getElementById("itemCode").value = code;
+        document.getElementById("itemName").value = item.name;
+        document.getElementById("itemQty").value = item.quantity;
+        document.getElementById("itemPrice").value = item.price;
+    }
+
+    function clearForm() {
+        document.getElementById("itemCode").value = "";
+        document.getElementById("itemName").value = "";
+        document.getElementById("itemQty").value = "";
+        document.getElementById("itemPrice").value = "";
+    }
+
+    function searchItem() {
+        const query = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = {};
+        for (const code in inventory) {
+            if (inventory[code].name.toLowerCase().includes(query)) {
+                filtered[code] = inventory[code];
+            }
+        }
+        renderTable(filtered);
+    }
+
+    renderTable(); // Initial render
+</script>
+</body>
+</html>
